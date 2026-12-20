@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Интерактивный плакат по информатике: позиционные системы счисления, разряды, перевод чисел и мини-тест.">
+<title>Анатомия числа — интерактивный плакат по системам счисления</title>
+<style>
+  :root{
+    --paper:#f4efe4;
+    --white:#fffdf7;
+    --ink:#14213d;
+    --muted:#596277;
+    --line:rgba(20,33,61,.14);
+    --orange:#f26a2e;
+    --orange-dark:#d94e13;
+    --yellow:#f6c445;
+    --teal:#0f8b8d;
+    --teal-light:#a8e6df;
+    --blue-light:#b8c7ff;
+    --peach:#ffc09f;
+    --green:#1d7a4b;
+    --red:#b3261e;
+    --radius:28px;
+    --shadow:10px 10px 0 var(--ink);
+    --display:"Arial Black","Segoe UI Black",Impact,sans-serif;
+    --mono:Consolas,"Courier New",monospace;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth;scroll-padding-top:96px}
+  body{
+    margin:0;overflow-x:clip;
+    color:var(--ink);
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(circle at 8% 0%,rgba(242,106,46,.15),transparent 28rem),
+      radial-gradient(circle at 94% 7%,rgba(15,139,141,.14),transparent 30rem),
+      linear-gradient(rgba(20,33,61,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(20,33,61,.045) 1px,transparent 1px);
+    background-size:auto,auto,34px 34px,34px 34px;
+    line-height:1.55;
+  }
+  ::selection{background:var(--orange);color:#fff}
+  a{color:inherit}
+  button,input{font:inherit}
+  button{cursor:pointer}
+  svg{display:block;max-width:100%}
+  sub,sup{font-size:.6em;line-height:0}
+  .wrap{width:min(1280px,calc(100% - 40px));margin-inline:auto}
+  .skip-link{
+    position:fixed;left:16px;top:-80px;z-index:200;
+    padding:10px 16px;border:2px solid var(--ink);border-radius:12px;
+    background:var(--yellow);font-weight:800;text-decoration:none;
+    transition:top .2s;
+  }
+  .skip-link:focus{top:12px}
+
+  /* ── Верхняя панель ─────────────────────────────── */
+  .topbar{
+    position:sticky;top:0;z-index:100;
+    border-bottom:2px solid var(--ink);
+    background:rgba(244,239,228,.93);
+    backdrop-filter:blur(14px);
+  }
+  .topbar__inner{
+    width:min(1280px,calc(100% - 40px));margin-inline:auto;
+    min-height:74px;display:flex;align-items:center;gap:22px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto}
+  .brand__mark{
+    width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+    background:var(--ink);color:var(--yellow);border:2px solid var(--ink);
+    font:700 1.5rem/1 Georgia,serif;box-shadow:3px 3px 0 var(--orange);
+  }
+  .brand__text{display:flex;flex-direction:column;line-height:1}
+  .brand__text b{font-size:.76rem;letter-spacing:.08em}
+  .brand__text small{margin-top:4px;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .topnav{
+    display:flex;gap:5px;margin-left:auto;overflow-x:auto;scrollbar-width:none;
+    padding:5px 0;
+  }
+  .topnav::-webkit-scrollbar{display:none}
+  .topnav a{
+    white-space:nowrap;text-decoration:none;font-size:.76rem;font-weight:750;
+    padding:8px 11px;border:1.5px solid transparent;border-radius:999px;
+    transition:background .18s,border-color .18s,transform .18s;
+  }
+  .topnav a:hover{background:var(--white);border-color:var(--ink);transform:translateY(-1px)}
+  .topnav a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .topbar__tag{
+    flex:0 0 auto;font-size:.65rem;font-weight:800;text-transform:uppercase;
+    letter-spacing:.08em;background:var(--white);border:1.5px solid var(--ink);
+    border-radius:999px;padding:6px 10px;
+  }
+
+  /* ── Обложка ───────────────────────────────────── */
+  .hero{padding:clamp(34px,5vw,68px) 0 22px}
+  .hero__grid{
+    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);
+    gap:clamp(28px,5vw,68px);align-items:center;
+  }
+  .kicker{
+    display:inline-flex;align-items:center;gap:9px;
+    background:var(--yellow);border:2px solid var(--ink);border-radius:999px;
+    padding:7px 12px;font-size:.66rem;font-weight:850;letter-spacing:.1em;
+    text-transform:uppercase;box-shadow:3px 3px 0 var(--ink);
+  }
+  .kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);border:1.5px solid var(--ink)}
+  h1{
+    margin:22px 0 20px;font-family:var(--display);font-weight:900;
+    font-size:clamp(3.2rem,8.4vw,7.7rem);line-height:.84;letter-spacing:-.06em;
+    text-transform:uppercase;
+  }
+  h1 span{display:block}
+  h1 .line2{
+    color:var(--orange);-webkit-text-stroke:2px var(--ink);
+    text-shadow:4px 4px 0 var(--ink);
+  }
+  .hero__lead{max-width:580px;margin:0 0 24px;font-size:clamp(1rem,1.45vw,1.22rem);line-height:1.5;color:#3d465b}
+  .hero__meta{display:flex;flex-wrap:wrap;gap:9px}
+  .meta-pill{
+    display:inline-flex;align-items:center;gap:7px;background:var(--white);
+    border:1.5px solid var(--ink);border-radius:999px;padding:7px 11px;
+    font-size:.74rem;font-weight:750;
+  }
+  .meta-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  .meta-pill:nth-child(2)::before{background:var(--orange)}
+  .meta-pill:nth-child(3)::before{background:var(--yellow)}
+
+  .hero-art{position:relative;min-height:470px;display:grid;place-items:center;isolation:isolate}
+  .hero-art::before{
+    content:"";position:absolute;z-index:-1;width:min(390px,88%);aspect-ratio:1;
+    border:2px dashed rgba(20,33,61,.28);border-radius:50%;
+    animation:spin 48s linear infinite;
+  }
+  .hero-art::after{
+    content:"q";position:absolute;z-index:-1;right:-10px;top:-18px;
+    font:900 clamp(8rem,18vw,15rem)/1 Georgia,serif;color:rgba(20,33,61,.055);
+  }
+  .hero-card{
+    position:relative;width:min(100%,415px);padding:24px 22px;
+    background:var(--ink);color:var(--paper);border:3px solid var(--ink);
+    border-radius:26px;box-shadow:10px 10px 0 var(--orange);
+    transform:rotate(2.4deg);
+  }
+  .hero-card::before{
+    content:"";position:absolute;inset:10px;border:1px dashed rgba(244,239,228,.22);
+    border-radius:18px;pointer-events:none;
+  }
+  .hero-card__top{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    color:#aeb9d8;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  }
+  .hero-card__top i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8ef0b3;margin-right:6px}
+  .hero-digits{display:flex;gap:8px;margin:20px 0 16px}
+  .hero-digit{
+    flex:1;min-width:0;text-align:center;background:var(--white);color:var(--ink);
+    border:2px solid var(--ink);border-radius:14px;padding:12px 4px 9px;
+    font-family:var(--mono);font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;line-height:1;
+  }
+  .hero-digit:nth-child(1){background:var(--yellow)}
+  .hero-digit:nth-child(2){background:var(--peach)}
+  .hero-digit:nth-child(3){background:var(--teal-light)}
+  .hero-digit:nth-child(4){background:var(--blue-light)}
+  .hero-digit small{display:block;margin-top:7px;font-family:"Segoe UI",sans-serif;font-size:.57rem;font-weight:800;letter-spacing:.04em;color:#4b5468}
+  .hero-card__eq{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    border-top:1px solid rgba(244,239,228,.18);padding-top:13px;
+    font-family:var(--mono);font-size:1.03rem;color:#c8d2ed;
+  }
+  .hero-card__eq strong{font-size:clamp(1.5rem,3vw,2rem);color:var(--yellow)}
+  .tape{
+    position:absolute;top:-17px;right:22px;transform:rotate(5deg);
+    padding:7px 13px;background:var(--yellow);border:2px solid var(--ink);
+    color:var(--ink);font-size:.7rem;font-weight:900;letter-spacing:.08em;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .sticker{
+    position:absolute;z-index:2;background:var(--white);border:2px solid var(--ink);
+    border-radius:999px;padding:8px 12px;font-size:.7rem;font-weight:850;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .sticker--a{left:-4px;bottom:24px;transform:rotate(-4deg);background:var(--teal-light)}
+  .sticker--b{left:0;top:12px;transform:rotate(3deg);background:var(--blue-light)}
+  .hero-note{margin:24px 0 0;font-size:.77rem;color:var(--muted)}
+  .hero-note b{color:var(--ink)}
+
+  /* ── Секции-плакаты ────────────────────────────── */
+  .sheet{
+    position:relative;background:var(--white);border:2.5px solid var(--ink);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:clamp(22px,4vw,46px);margin:clamp(24px,4vw,48px) 0;
+    scroll-margin-top:94px;
+  }
+  .section-head{
+    display:grid;grid-template-columns:auto minmax(0,1fr);
+    gap:16px;align-items:start;margin-bottom:clamp(20px,3vw,30px);
+  }
+  .num-badge{
+    width:clamp(52px,7vw,68px);aspect-ratio:1;display:grid;place-items:center;
+    border:2px solid var(--ink);border-radius:18px;background:var(--yellow);
+    box-shadow:4px 4px 0 var(--ink);font-family:var(--display);
+    font-size:clamp(1.1rem,2vw,1.45rem);line-height:1;
+  }
+  .section-kicker{
+    margin:0 0 6px;color:var(--orange-dark);font-size:.66rem;font-weight:900;
+    letter-spacing:.12em;text-transform:uppercase;
+  }
+  h2{
+    margin:0;font-family:var(--display);font-weight:900;line-height:1;
+    letter-spacing:-.035em;font-size:clamp(1.8rem,4vw,3rem);
+  }
+  .section-desc{max-width:820px;margin:11px 0 0;color:var(--muted);font-size:clamp(.93rem,1.3vw,1.02rem);line-height:1.55}
+  .section-desc b{color:var(--ink)}
+
+  .concept-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+  .concept{
+    display:flex;gap:11px;align-items:center;padding:12px 14px;
+    background:var(--paper);border:1.5px solid var(--ink);border-radius:15px;
+  }
+  .concept__icon{
+    flex:0 0 auto;width:36px;height:36px;display:grid;place-items:center;
+    border-radius:10px;border:1.5px solid var(--ink);background:var(--white);
+    font-family:var(--mono);font-size:1rem;font-weight:800;
+  }
+  .concept:nth-child(1) .concept__icon{background:var(--yellow)}
+  .concept:nth-child(2) .concept__icon{background:var(--teal-light)}
+  .concept:nth-child(3) .concept__icon{background:var(--blue-light)}
+  .concept b{display:block;font-size:.8rem;line-height:1.2}
+  .concept span{display:block;margin-top:2px;font-size:.7rem;color:var(--muted);line-height:1.35}
+
+  /* ── Интерактивные разряды ─────────────────────── */
+  .anatomy-deck{
+    position:relative;overflow:hidden;background:var(--ink);color:var(--paper);
+    border:2px solid var(--ink);border-radius:22px;padding:clamp(14px,2.2vw,24px);
+  }
+  .anatomy-deck::after{
+    content:"";position:absolute;right:-50px;bottom:-80px;width:230px;height:230px;
+    border:2px dashed rgba(255,255,255,.11);border-radius:50%;pointer-events:none;
+  }
+  .deck-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .deck-label{display:block;margin-bottom:7px;font-size:.62rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:#9eabcc}
+  .base-switch{display:flex;gap:7px;flex-wrap:wrap}
+  .base-btn{
+    min-width:49px;height:40px;padding:0 12px;border:1.5px solid rgba(255,255,255,.24);
+    border-radius:11px;background:transparent;color:var(--paper);
+    font-family:var(--mono);font-size:.92rem;font-weight:800;
+    transition:background .18s,color .18s,border-color .18s,transform .18s;
+  }
+  .base-btn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+  .base-btn[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:var(--ink);box-shadow:0 0 0 1.5px var(--yellow)}
+  .base-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .deck-actions{display:flex;gap:7px;flex-wrap:wrap}
+  .mini-btn{
+    border:1.5px solid rgba(255,255,255,.24);border-radius:10px;background:transparent;
+    color:#d9e1f5;padding:8px 11px;font-size:.68rem;font-weight:750;
+    transition:background .18s,color .18s;
+  }
+  .mini-btn:hover{background:var(--paper);color:var(--ink)}
+  .mini-btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+  .anatomy-summary{
+    display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+    padding:12px 15px;margin-bottom:14px;border:1px solid rgba(255,255,255,.14);
+    border-radius:13px;background:rgba(255,255,255,.045);
+  }
+  .summary-number{font-family:var(--mono);font-size:clamp(1.55rem,4vw,2.5rem);font-weight:800;color:var(--yellow);line-height:1}
+  .summary-arrow{font-size:1.2rem;color:#7f8eb4}
+  .summary-decimal{font-family:var(--mono);font-size:clamp(1.15rem,2.8vw,1.65rem);font-weight:800;color:#8ef0b3}
+  .summary-hint{margin-left:auto;font-size:.68rem;color:#aab5d3}
+  .digits-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.2vw,12px)}
+  .digit-card{
+    position:relative;min-width:0;min-height:185px;padding:16px 12px 12px;
+    display:flex;flex-direction:column;text-align:left;
+    background:var(--card-bg);color:var(--ink);border:2px solid var(--ink);
+    border-radius:17px;box-shadow:4px 4px 0 rgba(0,0,0,.35);
+    transition:transform .18s,box-shadow .18s;overflow:hidden;
+  }
+  .digit-card::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--card-edge)}
+  .digit-card:hover{transform:translateY(-4px);box-shadow:6px 7px 0 rgba(0,0,0,.32)}
+  .digit-card:active{transform:translateY(0)}
+  .digit-card:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+  .dc-top{display:flex;justify-content:space-between;gap:4px;font-size:.62rem;font-weight:800;letter-spacing:.03em;color:rgba(20,33,61,.72)}
+  .dc-digit{
+    margin:13px 0 7px;font-family:var(--mono);font-size:clamp(2.7rem,5.8vw,4.4rem);
+    font-weight:800;line-height:.95;display:flex;align-items:baseline;gap:5px;
+  }
+  .dc-letter{font-family:"Segoe UI",sans-serif;font-size:.24em;font-weight:850;background:rgba(20,33,61,.12);border-radius:5px;padding:2px 5px}
+  .dc-contrib{margin-top:auto;padding-top:8px;border-top:1px dashed rgba(20,33,61,.35);font-family:var(--mono);font-size:.7rem;line-height:1.4}
+  .dc-hint{margin-top:4px;font-size:.58rem;color:rgba(20,33,61,.58)}
+  .digit-card.is-changing .dc-digit{animation:pop .22s ease}
+  .equation-strip{
+    margin-top:15px;padding:13px 15px;background:#0a1229;
+    border:1px solid rgba(255,255,255,.14);border-radius:13px;
+    font-family:var(--mono);font-size:clamp(.76rem,1.55vw,.97rem);line-height:1.8;
+    color:#e5ebff;overflow-wrap:anywhere;
+  }
+  .equation-strip .eq-label{display:block;margin-bottom:3px;font-family:"Segoe UI",sans-serif;font-size:.59rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#94a1c4}
+  .equation-strip b{color:var(--yellow)}
+  .equation-strip .eq-res{color:#8ef0b3;font-weight:800}
+  .anatomy-tip{display:flex;gap:9px;align-items:flex-start;margin:14px 2px 0;font-size:.75rem;color:#b9c4df;line-height:1.45}
+  .anatomy-tip b{color:var(--yellow)}
+
+  /* ── Конвертер ─────────────────────────────────── */
+  .converter-grid{display:grid;grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr);gap:18px;align-items:stretch}
+  .converter-form{
+    display:flex;flex-direction:column;gap:15px;padding:clamp(17px,2.4vw,24px);
+    background:var(--paper);border:2px solid var(--ink);border-radius:20px;
+  }
+  .field label,.field-label{display:block;margin-bottom:6px;font-size:.7rem;font-weight:850;letter-spacing:.05em;text-transform:uppercase;color:#3f485c}
+  .field input{
+    width:100%;height:55px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;
+    background:var(--white);color:var(--ink);font-family:var(--mono);font-size:1.4rem;font-weight:800;
+  }
+  .field input:focus{outline:3px solid var(--orange);outline-offset:2px}
+  .field input[aria-invalid="true"]{border-color:var(--red);background:#fff1ef}
+  .field-error{margin:6px 0 0;font-size:.72rem;font-weight:700;color:var(--red)}
+  .conv-base-row{display:flex;gap:7px;flex-wrap:wrap}
+  .conv-base{
+    flex:1;min-width:52px;height:42px;border:1.5px solid var(--ink);border-radius:10px;
+    background:var(--white);font-family:var(--mono);font-weight:800;
+    transition:background .18s,transform .18s;
+  }
+  .conv-base:hover{transform:translateY(-1px);background:#f6f0e4}
+  .conv-base[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .conv-base:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .quick-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.68rem;color:var(--muted)}
+  .quick-chip{
+    border:1.5px solid var(--ink);border-radius:999px;background:var(--white);
+    padding:4px 9px;font-family:var(--mono);font-size:.7rem;font-weight:800;
+  }
+  .quick-chip:hover{background:var(--yellow)}
+  .btn-primary{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:10px 18px;border:2px solid var(--ink);border-radius:12px;
+    background:var(--orange);color:#fff;font-weight:850;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .16s,box-shadow .16s,background .16s;
+  }
+  .btn-primary:hover{background:var(--orange-dark);transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+  .btn-primary:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+  .btn-primary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+  .result-box{
+    margin-top:auto;padding:13px 15px;border-radius:13px;
+    background:var(--ink);color:var(--paper);border:2px solid var(--ink);
+  }
+  .result-box small{display:block;margin-bottom:3px;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9eabcc}
+  .result-box strong{display:block;font-family:var(--mono);font-size:clamp(1.15rem,2.8vw,1.55rem);line-height:1.35;color:var(--yellow);overflow-wrap:anywhere}
+  .result-box strong span{color:#8ef0b3}
+
+  .ladder{
+    display:flex;flex-direction:column;padding:clamp(17px,2.4vw,24px);
+    background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:20px;
+  }
+  .ladder__head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:9px}
+  .ladder__head h3{margin:0;font-family:var(--display);font-size:clamp(1.05rem,2.2vw,1.35rem);letter-spacing:-.02em}
+  .ladder__head span{font-size:.63rem;font-weight:750;color:#9eabcc;white-space:nowrap}
+  .ladder__hint{margin:0 0 10px;font-size:.74rem;color:#b9c4df;line-height:1.4}
+  .ladder-steps{display:flex;flex-direction:column;flex:1}
+  .step{
+    display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;
+    padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.14);
+    opacity:0;animation:stepIn .3s ease forwards;
+  }
+  .step__num{
+    width:25px;height:25px;display:grid;place-items:center;border-radius:8px;
+    border:1px solid rgba(255,255,255,.25);font-family:var(--mono);font-size:.66rem;font-weight:800;color:#c8d2ed;
+  }
+  .step__expr{font-family:var(--mono);font-size:clamp(.76rem,1.5vw,.9rem);overflow-wrap:anywhere}
+  .step__rem{
+    padding:3px 8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;
+    background:rgba(255,255,255,.07);font-family:var(--mono);font-size:.68rem;white-space:nowrap;
+  }
+  .step__rem b{color:var(--yellow)}
+  .ladder__note{
+    display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 11px;
+    background:rgba(246,196,69,.1);border:1px solid rgba(246,196,69,.4);border-radius:10px;
+    font-size:.7rem;line-height:1.4;color:#f4e8c0;
+  }
+  .ladder__note::before{content:"↑";font-size:1.1rem;font-weight:900;color:var(--yellow)}
+
+  /* ── Таблица ───────────────────────────────────── */
+  .table-legend{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 15px}
+  .legend-pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 9px;
+    border:1.5px solid var(--ink);border-radius:999px;background:var(--paper);
+    font-size:.66rem;font-weight:750;
+  }
+  .legend-pill b{font-family:var(--mono);font-size:.8rem}
+  .number-table{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}
+  .num-tile{
+    padding:9px 10px;background:var(--paper);border:1.5px solid var(--ink);
+    border-radius:13px;transition:transform .16s,box-shadow .16s,background .16s;
+  }
+  .num-tile:hover{transform:translateY(-3px);background:#fff8df;box-shadow:3px 4px 0 rgba(20,33,61,.22)}
+  .num-tile__dec{font-family:var(--mono);font-size:clamp(1.35rem,2.6vw,1.75rem);font-weight:800;line-height:1}
+  .num-tile__rows{display:grid;gap:2px;margin-top:7px;font-family:var(--mono);font-size:.64rem}
+  .num-tile__rows span{display:flex;justify-content:space-between;gap:5px;min-width:0}
+  .num-tile__rows em{font-style:normal;color:#7a8397}
+  .num-tile__rows b{font-weight:800;white-space:nowrap}
+  .hex-letter{color:var(--orange-dark)}
+  .table-foot{margin:14px 0 0;font-size:.76rem;color:var(--muted)}
+  .table-foot b{color:var(--ink)}
+
+  /* ── Тест ──────────────────────────────────────── */
+  .sheet--quiz{
+    background:var(--ink);color:var(--paper);border-color:var(--ink);
+    box-shadow:10px 10px 0 var(--orange);
+  }
+  .sheet--quiz .num-badge{background:var(--yellow);color:var(--ink);border-color:var(--paper);box-shadow:4px 4px 0 var(--orange)}
+  .sheet--quiz .section-kicker{color:var(--yellow)}
+  .sheet--quiz .section-desc{color:#b8c3df}
+  .quiz-shell{display:grid;grid-template-columns:minmax(210px,.62fr) minmax(0,1.38fr);gap:18px;align-items:stretch}
+  .quiz-aside{
+    display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+    padding:clamp(16px,2.3vw,24px);border:1px solid rgba(255,255,255,.15);
+    border-radius:20px;background:rgba(255,255,255,.045);
+  }
+  .quiz-aside__mark{
+    width:clamp(82px,12vw,112px);aspect-ratio:1;display:grid;place-items:center;
+    border:2px solid var(--yellow);border-radius:50%;background:rgba(246,196,69,.08);
+    color:var(--yellow);font-family:var(--display);font-size:clamp(3rem,6vw,4.5rem);line-height:1;
+    box-shadow:0 0 0 7px rgba(246,196,69,.06);
+  }
+  .quiz-aside h3{margin:14px 0 5px;font-family:var(--display);font-size:clamp(1.2rem,2.5vw,1.55rem);line-height:1.05}
+  .quiz-aside p{margin:0;font-size:.78rem;color:#b8c3df;line-height:1.5}
+  .quiz-counter{
+    display:inline-flex;align-items:center;gap:8px;width:max-content;
+    border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 10px;
+    font-family:var(--mono);font-size:.7rem;color:#dce4f7;
+  }
+  .quiz-counter::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--yellow)}
+  .quiz-card{
+    padding:clamp(17px,2.6vw,26px);border:2px solid var(--ink);border-radius:20px;
+    background:var(--paper);color:var(--ink);box-shadow:5px 5px 0 var(--orange);
+  }
+  .quiz-topline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px;font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .quiz-topline b{color:var(--teal)}
+  .quiz-progress{height:7px;border-radius:999px;background:rgba(20,33,61,.12);overflow:hidden;margin-bottom:19px}
+  .quiz-progress span{display:block;height:100%;border-radius:inherit;background:var(--orange);transition:width .3s}
+  .quiz-q{margin:0;font-family:var(--display);font-size:clamp(1.14rem,2.4vw,1.55rem);line-height:1.24;letter-spacing:-.015em}
+  .quiz-options{display:grid;gap:8px;margin-top:16px}
+  .quiz-option{
+    display:flex;align-items:center;gap:11px;width:100%;padding:10px 11px;
+    border:1.5px solid var(--ink);border-radius:11px;background:var(--white);
+    text-align:left;font-size:.87rem;font-weight:650;line-height:1.35;
+    transition:background .16s,transform .16s,box-shadow .16s;
+  }
+  .quiz-option:hover:not(:disabled){background:#fff5d6;transform:translateX(2px);box-shadow:2px 2px 0 rgba(20,33,61,.2)}
+  .quiz-option:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .quiz-option:disabled{cursor:default}
+  .quiz-option__key{
+    flex:0 0 auto;width:29px;height:29px;display:grid;place-items:center;
+    border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);
+    font-family:var(--mono);font-size:.74rem;font-weight:800;
+  }
+  .quiz-option.is-correct{background:#d9f7d0;border-color:var(--green)}
+  .quiz-option.is-correct .quiz-option__key{background:var(--green);color:#fff;border-color:var(--green)}
+  .quiz-option.is-wrong{background:#ffe0dc;border-color:var(--red)}
+  .quiz-option.is-wrong .quiz-option__key{background:var(--red);color:#fff;border-color:var(--red)}
+  .quiz-option.is-muted{opacity:.62}
+  .quiz-feedback{
+    margin-top:14px;padding:12px 13px;border-left:5px solid var(--teal);
+    border-radius:0 10px 10px 0;background:#eaf6f4;font-size:.8rem;line-height:1.45;
+  }
+  .quiz-feedback.bad{border-left-color:var(--red);background:#fff0ed}
+  .quiz-feedback strong{display:block;margin-bottom:2px;font-size:.85rem}
+  .quiz-actions{display:flex;justify-content:flex-end;margin-top:13px}
+  .btn-next{
+    display:inline-flex;align-items:center;gap:7px;border:2px solid var(--ink);border-radius:10px;
+    background:var(--yellow);padding:9px 14px;font-weight:850;font-size:.82rem;
+    box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s;
+  }
+  .btn-next:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .btn-next:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+  .btn-next:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .quiz-result{text-align:center;padding:8px 0}
+  .score-ring{
+    --score:0;width:148px;height:148px;margin:4px auto 16px;position:relative;
+    display:grid;place-items:center;border-radius:50%;
+    background:conic-gradient(var(--orange) calc(var(--score) * 1turn),rgba(20,33,61,.12) 0);
+  }
+  .score-ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--paper)}
+  .score-ring__text{position:relative;z-index:1;line-height:1}
+  .score-ring__text strong{display:block;font-family:var(--display);font-size:2.8rem;letter-spacing:-.06em}
+  .score-ring__text span{display:block;margin-top:3px;font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .quiz-result h3{margin:0 0 7px;font-family:var(--display);font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.05}
+  .quiz-result p{max-width:480px;margin:0 auto 15px;font-size:.84rem;line-height:1.5;color:var(--muted)}
+  .quiz-result .btn-primary{box-shadow:4px 4px 0 var(--ink)}
+  .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  /* ── Финал ─────────────────────────────────────── */
+  .idea{
+    display:flex;align-items:center;gap:15px;flex-wrap:wrap;
+    margin:28px 0 0;padding:18px 20px;background:var(--yellow);
+    border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);
+  }
+  .idea__mark{
+    flex:0 0 auto;width:48px;height:48px;display:grid;place-items:center;
+    border:2px solid var(--ink);border-radius:50%;background:var(--white);
+    font-family:var(--mono);font-size:1.35rem;font-weight:800;
+  }
+  .idea p{margin:0;font-size:clamp(.93rem,1.5vw,1.05rem);line-height:1.4}
+  .idea p b{font-weight:900}
+  .footer{padding:30px 0 52px;color:var(--muted);font-size:.76rem}
+  .footer__inner{
+    display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    border-top:2px solid var(--ink);padding-top:17px;
+  }
+  .footer p{margin:0;max-width:750px}
+  .footer b{color:var(--ink)}
+  .footer a{font-weight:750;text-decoration:none;border-bottom:1px solid var(--ink)}
+  .footer a:hover{color:var(--orange-dark)}
+
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pop{0%{transform:scale(.82)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes stepIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+  @media (max-width:1050px){
+    .topbar__tag{display:none}
+    .hero__grid{grid-template-columns:minmax(0,1fr) minmax(280px,.7fr)}
+    .number-table{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    .hero__grid{grid-template-columns:1fr;gap:22px}
+    .hero-art{min-height:410px;max-width:540px;margin-inline:auto;width:100%}
+    .hero-art::after{right:0}
+    .hero__lead{max-width:700px}
+    .converter-grid{grid-template-columns:1fr}
+    .quiz-shell{grid-template-columns:1fr}
+    .quiz-aside{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+    .quiz-aside__mark{width:78px;font-size:2.8rem}
+    .quiz-aside h3{margin-top:0}
+    .quiz-aside .quiz-counter{grid-column:1/-1;width:max-content}
+  }
+  @media (max-width:760px){
+    .wrap,.topbar__inner{width:min(100% - 26px,1280px)}
+    .brand__text{display:none}
+    .topbar__inner{min-height:64px;gap:10px}
+    .topnav{margin-left:0;flex:1}
+    .topnav a{font-size:.7rem;padding:7px 9px}
+    .sheet{border-radius:22px;box-shadow:7px 7px 0 var(--ink);padding:20px 16px}
+    .section-head{grid-template-columns:1fr;gap:10px}
+    .num-badge{width:48px;border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
+    .concept-strip{grid-template-columns:1fr}
+    .concept{padding:9px 11px}
+    .anatomy-deck{border-radius:17px}
+    .anatomy-summary{gap:8px}
+    .summary-hint{margin-left:0;width:100%}
+    .digits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .digit-card{min-height:155px}
+    .dc-digit{font-size:3rem}
+    .quiz-card{box-shadow:3px 3px 0 var(--orange)}
+    .quiz-aside{grid-template-columns:1fr}
+    .quiz-aside__mark{width:68px;font-size:2.5rem}
+    .quiz-aside .quiz-counter{grid-column:auto}
+    .idea{align-items:flex-start}
+  }
+  @media (max-width:520px){
+    h1{font-size:clamp(2.75rem,16vw,4.1rem)}
+    .hero-art{min-height:340px}
+    .hero-card{padding:19px 16px;transform:none;box-shadow:7px 7px 0 var(--orange)}
+    .sticker--a{left:0;bottom:2px}
+    .sticker--b{top:0}
+    .hero-digit{font-size:1.8rem;padding:9px 3px 7px}
+    .hero-digit small{font-size:.48rem}
+    .number-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .num-tile{padding:9px}
+    .step{grid-template-columns:24px minmax(0,1fr);gap:7px}
+    .step__rem{grid-column:2;width:max-content;margin-top:-3px}
+    .quiz-option{font-size:.81rem;padding:9px}
+    .quiz-topline{font-size:.6rem}
+    .idea__mark{width:40px;height:40px;font-size:1.1rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию плаката</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="#top" aria-label="Анатомия числа — вернуться к началу">
+      <span class="brand__mark" aria-hidden="true">q</span>
+      <span class="brand__text"><b>АНАТОМИЯ ЧИСЛА</b><small>интерактивный плакат</small></span>
+    </a>
+    <nav class="topnav" aria-label="Разделы плаката">
+      <a href="#anatomy">01 · Разряды</a>
+      <a href="#convert">02 · Перевод</a>
+      <a href="#table">03 · Шпаргалка</a>
+      <a href="#quiz">04 · Проверь себя</a>
+    </nav>
+    <span class="topbar__tag">8 класс · информатика</span>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" id="top" aria-labelledby="hero-title">
+    <div class="hero__grid">
+      <div>
+        <span class="kicker">Интерактивный плакат · информатика</span>
+        <h1 id="hero-title"><span>Анатомия</span><span class="line2">числа</span></h1>
+        <p class="hero__lead">Позиционные системы счисления — это не набор страшных формул, а простой механизм. Разбери число по разрядам, нажми на цифры и увидь, откуда берётся его значение.</p>
+        <div class="hero__meta">
+          <span class="meta-pill">8 класс · базовый уровень</span>
+          <span class="meta-pill">3 интерактива</span>
+          <span class="meta-pill">работает офлайн</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="sticker sticker--a">позиция = вес</span>
+        <span class="sticker sticker--b">q — основание</span>
+        <div class="hero-card">
+          <span class="tape">пример</span>
+          <div class="hero-card__top"><span><i></i>разбор числа</span><span>q = 2</span></div>
+          <div class="hero-digits">
+            <div class="hero-digit">1<small>× 2³</small></div>
+            <div class="hero-digit">0<small>× 2²</small></div>
+            <div class="hero-digit">1<small>× 2¹</small></div>
+            <div class="hero-digit">1<small>× 2⁰</small></div>
+          </div>
+          <div class="hero-card__eq"><span>1011₂ = 8 + 0 + 2 + 1</span><strong>11₁₀</strong></div>
+        </div>
+      </div>
+    </div>
+    <p class="hero-note"><b>Как читать плакат:</b> сверху вниз — от «анатомии» одной цифры к переводу целых чисел и самопроверке.</p>
+  </section>
+
+  <section class="sheet wrap" id="anatomy" aria-labelledby="anatomy-title">
+    <div class="section-head">
+      <div class="num-badge" aria-hidden="true">01</div>
+      <div>
+        <p class="section-kicker">Главная идея</p>
+        <h2 id="anatomy-title">Число состоит из разрядов</h2>
+        <p class="section-desc">Каждая цифра стоит на своём месте. Её вклад в число равен <b>цифре, умноженной на основание в степени разряда</b>. Нажимайте на карточки: цифра меняется, а формула пересчитывается.</p>
+      </div>
+    </div>
+
+    <div class="concept-strip" aria-label="Три ключевых понятия">
+      <div class="concept"><span class="concept__icon" aria-hidden="true">0…q−1</span><div><b>Цифра</b><span>допустимый символ системы</span></div></div>
+      <div class="concept"><span class="concept__icon" aria-hidden="true">←→</span><div><b>Разряд</b><span>место цифры в записи числа</span></div></div>
+      <div class="concept"><span class="concept__icon" aria-hidden="true">qⁿ</span><div><b>Вес</b><span>цена одной единицы разряда</span></div></div>
+    </div>
+
+    <div class="anatomy-deck">
+      <div class="deck-row">
+        <div>
+          <span class="deck-label">Выберите основание q</span>
+          <div class="base-switch" role="group" aria-label="Основание системы счисления">
+            <button class="base-btn" type="button" data-base="2" aria-pressed="true">2</button>
+            <button class="base-btn" type="button" data-base="8" aria-pressed="false">8</button>
+            <button class="base-btn" type="button" data-base="10" aria-pressed="false">10</button>
+            <button class="base-btn" type="button" data-base="16" aria-pressed="false">16</button>
+          </div>
+        </div>
+        <div class="deck-actions">
+          <button class="mini-btn" type="button" id="randomBtn">Случайное число</button>
+          <button class="mini-btn" type="button" id="resetBtn">Сбросить пример</button>
+        </div>
+      </div>
+
+      <div class="anatomy-summary" aria-live="polite">
+        <span class="summary-number" id="summaryNumber">1011₂</span>
+        <span class="summary-arrow" aria-hidden="true">→</span>
+        <span class="summary-decimal" id="summaryDecimal">11₁₀</span>
+        <span class="summary-hint">нажмите на карточку, чтобы изменить цифру</span>
+      </div>
+
+      <div class="digits-grid" id="digitsGrid" aria-label="Карточки разрядов числа"></div>
+
+      <div class="equation-strip" id="equationStrip"></div>
+      <p class="anatomy-tip"><span aria-hidden="true">↳</span><span><b>Подсказка:</b> степени считаются справа налево, начиная с нулевой. Поэтому крайняя правая цифра всегда умножается на q⁰ = 1.</span></p>
+    </div>
+  </section>
+
+  <section class="sheet wrap" id="convert" aria-labelledby="convert-title">
+    <div class="section-head">
+      <div class="num-badge" aria-hidden="true">02</div>
+      <div>
+        <p class="section-kicker">Обратный маршрут</p>
+        <h2 id="convert-title">Из десятичной — делением</h2>
+        <p class="section-desc">Чтобы перевести целое число из десятичной системы в другую, делим его на основание. Остатки записываем, пока частное не станет нулём, а затем читаем их <b>снизу вверх</b>.</p>
+      </div>
+    </div>
+
+    <div class="converter-grid">
+      <form class="converter-form" id="convertForm" novalidate>
+        <div class="field">
+          <label for="decInput">Десятичное число</label>
+          <input id="decInput" name="decimal" type="number" inputmode="numeric" min="0" max="4095" step="1" value="13" aria-describedby="convError">
+          <p class="field-error" id="convError" hidden></p>
+        </div>
+        <div>
+          <span class="field-label" id="convBaseLabel">Перевести в систему</span>
+          <div class="conv-base-row" role="group" aria-labelledby="convBaseLabel">
+            <button class="conv-base" type="button" data-conv-base="2" aria-pressed="true">2</button>
+            <button class="conv-base" type="button" data-conv-base="8" aria-pressed="false">8</button>
+            <button class="conv-base" type="button" data-conv-base="16" aria-pressed="false">16</button>
+          </div>
+        </div>
+        <div class="quick-row">
+          <span>Быстрый пример:</span>
+          <button class="quick-chip" type="button" data-value="13">13</button>
+          <button class="quick-chip" type="button" data-value="42">42</button>
+          <button class="quick-chip" type="button" data-value="255">255</button>
+        </div>
+        <button class="btn-primary" type="submit">Перевести <span aria-hidden="true">→</span></button>
+        <div class="result-box" aria-live="polite">
+          <small>Результат</small>
+          <strong id="convertResult">13₁₀ = 1101₂</strong>
+        </div>
+      </form>
+
+      <div class="ladder" aria-live="polite">
+        <div class="ladder__head">
+          <h3 id="ladderTitle">13 → двоичная</h3>
+          <span>деление на основание</span>
+        </div>
+        <p class="ladder__hint">Каждый остаток — очередная цифра результата. Последний остаток — самая старшая цифра.</p>
+        <div class="ladder-steps" id="ladderSteps"></div>
+        <div class="ladder__note" id="ladderNote">Остатки читаем снизу вверх — это и есть ответ.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet wrap" id="table" aria-labelledby="table-title">
+    <div class="section-head">
+      <div class="num-badge" aria-hidden="true">03</div>
+      <div>
+        <p class="section-kicker">Шпаргалка</p>
+        <h2 id="table-title">16 чисел — 4 языка</h2>
+        <p class="section-desc">Первые шестнадцать чисел в четырёх системах. Обратите внимание: после 9 в шестнадцатеричной системе появляются буквы <b>A–F</b>.</p>
+      </div>
+    </div>
+    <div class="table-legend" aria-label="Обозначения систем счисления">
+      <span class="legend-pill"><b>10</b> десятичная</span>
+      <span class="legend-pill"><b>2</b> двоичная</span>
+      <span class="legend-pill"><b>8</b> восьмеричная</span>
+      <span class="legend-pill"><b>16</b> шестнадцатеричная</span>
+    </div>
+    <div class="number-table" id="numberTable"></div>
+    <p class="table-foot"><b>Правило:</b> в системе с основанием q используются цифры от 0 до q − 1. Поэтому запись <b>78₈</b> невозможна: в восьмеричной системе нет цифры 8.</p>
+  </section>
+
+  <section class="sheet sheet--quiz wrap" id="quiz" aria-labelledby="quiz-title">
+    <div class="section-head">
+      <div class="num-badge" aria-hidden="true">04</div>
+      <div>
+        <p class="section-kicker">Самопроверка</p>
+        <h2 id="quiz-title">Проверь себя</h2>
+        <p class="section-desc">Три вопроса без таймера. После выбора ответа появится объяснение — можно сразу понять, где спряталась ошибка.</p>
+      </div>
+    </div>
+
+    <div class="quiz-shell">
+      <aside class="quiz-aside">
+        <div>
+          <div class="quiz-aside__mark" aria-hidden="true">?</div>
+          <h3>Мини-тест</h3>
+          <p>Разряды, перевод и допустимые цифры. Не спешите: важнее понять логику, чем угадать.</p>
+        </div>
+        <span class="quiz-counter" id="quizCounter">01 / 03</span>
+      </aside>
+      <div class="quiz-card" id="quizCard"></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-label="Главный вывод">
+    <div class="idea">
+      <span class="idea__mark" aria-hidden="true">q</span>
+      <p><b>Ключевая мысль:</b> одна и та же величина может быть записана по-разному. Значение цифры определяется не только самой цифрой, но и её позицией.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer wrap">
+  <div class="footer__inner">
+    <p><b>Анатомия числа.</b> Интерактивный плакат по информатике для 8 класса. Работает автономно, без подключения к интернету. Управление: мышь, клавиатура, сенсорный экран.</p>
+    <p>Опорные источники: <b>Босова Л. Л.</b> Информатика. 8 класс; <b>Семакин И. Г. и др.</b> Информатика. Базовый уровень. <a href="#top">Наверх ↑</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const DIGITS = "0123456789ABCDEF";
+  const BASE_EXAMPLES = {2:"1011", 8:"2451", 10:"2026", 16:"2A3F"};
+  const BASE_NAMES = {2:"двоичная", 8:"восьмеричная", 10:"десятичная", 16:"шестнадцатеричная"};
+  const CARD_COLORS = [
+    {bg:"#ffe08a", edge:"#dfa400"},
+    {bg:"#ffc09f", edge:"#e77b3f"},
+    {bg:"#a8e6df", edge:"#2b9e96"},
+    {bg:"#b8c7ff", edge:"#637bd6"}
+  ];
+
+  const $ = (selector, root) => (root || document).querySelector(selector);
+  const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+  const fmt = n => Number(n).toLocaleString("ru-RU");
+  const sub = n => "<sub>" + n + "</sub>";
+  const sup = n => "<sup>" + n + "</sup>";
+
+  /* ── Интерактивные разряды ─────────────────────── */
+  let currentBase = 2;
+  let currentDigits = BASE_EXAMPLES[2].split("");
+
+  const digitsGrid = $("#digitsGrid");
+  const summaryNumber = $("#summaryNumber");
+  const summaryDecimal = $("#summaryDecimal");
+  const equationStrip = $("#equationStrip");
+
+  function digitValue(char){
+    return parseInt(char, 16);
+  }
+
+  function totalValue(){
+    return currentDigits.reduce((sum, char, index) => {
+      const position = currentDigits.length - 1 - index;
+      return sum + digitValue(char) * Math.pow(currentBase, position);
+    }, 0);
+  }
+
+  function renderAnatomy(focusIndex, animate){
+    const total = totalValue();
+    const numberHTML = currentDigits.join("") + sub(currentBase);
+    summaryNumber.innerHTML = numberHTML;
+    summaryDecimal.innerHTML = fmt(total) + sub(10);
+
+    digitsGrid.innerHTML = currentDigits.map((char, index) => {
+      const position = currentDigits.length - 1 - index;
+      const value = digitValue(char);
+      const weight = Math.pow(currentBase, position);
+      const contribution = value * weight;
+      const color = CARD_COLORS[position % CARD_COLORS.length];
+      const letterNote = value > 9 ? '<span class="dc-letter">= ' + value + '</span>' : "";
+      const label = "Разряд " + position + ": цифра " + char + ". Вес " + currentBase + " в степени " + position + " равен " + fmt(weight) + ". Нажмите, чтобы изменить цифру.";
+      return '<button class="digit-card' + (animate ? " is-changing" : "") + '" type="button" data-index="' + index + '" data-position="' + position + '" style="--card-bg:' + color.bg + ';--card-edge:' + color.edge + '" aria-label="' + label + '">' +
+        '<span class="dc-top"><span>разряд ' + position + '</span><span>вес ' + currentBase + sup(position) + '</span></span>' +
+        '<span class="dc-digit">' + char + letterNote + '</span>' +
+        '<span class="dc-contrib">' + value + ' × ' + fmt(weight) + ' = ' + fmt(contribution) + '</span>' +
+        '<span class="dc-hint">нажмите, чтобы изменить</span>' +
+      '</button>';
+    }).join("");
+
+    const terms = currentDigits.map((char, index) => {
+      const position = currentDigits.length - 1 - index;
+      return digitValue(char) + "·" + currentBase + sup(position);
+    }).join(" + ");
+
+    const contributions = currentDigits.map((char, index) => {
+      const position = currentDigits.length - 1 - index;
+      return digitValue(char) * Math.pow(currentBase, position);
+    }).map(fmt).join(" + ");
+
+    equationStrip.innerHTML = '<span class="eq-label">развёрнутая запись</span>' +
+      numberHTML + " = " + terms + " = " + contributions + " = " +
+      '<span class="eq-res">' + fmt(total) + sub(10) + '</span>';
+
+    $$(".digit-card", digitsGrid).forEach(button => {
+      button.addEventListener("click", onDigitClick);
+    });
+
+    if (typeof focusIndex === "number") {
+      const nextButton = $('.digit-card[data-index="' + focusIndex + '"]', digitsGrid);
+      if (nextButton) nextButton.focus();
+    }
+  }
+
+  function onDigitClick(event){
+    const button = event.currentTarget;
+    const index = Number(button.dataset.index);
+    const nextValue = (digitValue(currentDigits[index]) + 1) % currentBase;
+    currentDigits[index] = DIGITS[nextValue];
+    renderAnatomy(index, true);
+  }
+
+  $$(".base-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      currentBase = Number(button.dataset.base);
+      currentDigits = BASE_EXAMPLES[currentBase].split("");
+      $$(".base-btn").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      renderAnatomy();
+    });
+  });
+
+  $("#randomBtn").addEventListener("click", () => {
+    currentDigits = currentDigits.map((char, index) => {
+      if (index === 0) {
+        return DIGITS[1 + Math.floor(Math.random() * (currentBase - 1))];
+      }
+      return DIGITS[Math.floor(Math.random() * currentBase)];
+    });
+    renderAnatomy();
+  });
+
+  $("#resetBtn").addEventListener("click", () => {
+    currentDigits = BASE_EXAMPLES[currentBase].split("");
+    renderAnatomy();
+  });
+
+  renderAnatomy();
+
+  /* ── Перевод из десятичной ─────────────────────── */
+  let converterBase = 2;
+  const decInput = $("#decInput");
+  const convError = $("#convError");
+  const convertResult = $("#convertResult");
+  const ladderSteps = $("#ladderSteps");
+  const ladderTitle = $("#ladderTitle");
+  const ladderNote = $("#ladderNote");
+
+  function showInputError(message){
+    convError.textContent = message;
+    convError.hidden = false;
+    decInput.setAttribute("aria-invalid", "true");
+  }
+
+  function clearInputError(){
+    convError.hidden = true;
+    decInput.removeAttribute("aria-invalid");
+  }
+
+  function convertNumber(){
+    const raw = decInput.value.trim();
+    const number = Number(raw);
+    if (raw === "" || !Number.isInteger(number) || number < 0 || number > 4095) {
+      showInputError("Введите целое число от 0 до 4095.");
+      return;
+    }
+    clearInputError();
+
+    const steps = [];
+    let remainderSource = number;
+
+    if (remainderSource === 0) {
+      steps.push({expression:"0 : " + converterBase + " = 0", remainder:0});
+    } else {
+      while (remainderSource > 0) {
+        const quotient = Math.floor(remainderSource / converterBase);
+        const remainder = remainderSource % converterBase;
+        steps.push({
+          expression: fmt(remainderSource) + " : " + converterBase + " = " + fmt(quotient),
+          remainder: remainder
+        });
+        remainderSource = quotient;
+      }
+    }
+
+    const result = steps.map(step => DIGITS[step.remainder]).reverse().join("");
+    const stepHTML = steps.map((step, index) => {
+      const remainderChar = DIGITS[step.remainder];
+      const remainderLabel = converterBase === 16 && step.remainder > 9
+        ? step.remainder + " → " + remainderChar
+        : String(step.remainder);
+      return '<div class="step" style="animation-delay:' + (index * 55) + 'ms">' +
+        '<span class="step__num">' + (index + 1) + '</span>' +
+        '<span class="step__expr">' + step.expression + '</span>' +
+        '<span class="step__rem">остаток <b>' + remainderLabel + '</b></span>' +
+      '</div>';
+    }).join("");
+
+    ladderSteps.innerHTML = stepHTML;
+    convertResult.innerHTML = fmt(number) + sub(10) + ' = <span>' + result + sub(converterBase) + '</span>';
+    ladderTitle.textContent = fmt(number) + " → " + BASE_NAMES[converterBase];
+    ladderNote.textContent = number === 0
+      ? "Ноль в любой системе счисления записывается одной цифрой 0."
+      : "Остатки читаем снизу вверх — это и есть ответ.";
+  }
+
+  $$(".conv-base").forEach(button => {
+    button.addEventListener("click", () => {
+      converterBase = Number(button.dataset.convBase);
+      $$(".conv-base").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      convertNumber();
+    });
+  });
+
+  $$(".quick-chip").forEach(button => {
+    button.addEventListener("click", () => {
+      decInput.value = button.dataset.value;
+      convertNumber();
+      decInput.focus();
+    });
+  });
+
+  $("#convertForm").addEventListener("submit", event => {
+    event.preventDefault();
+    convertNumber();
+  });
+
+  decInput.addEventListener("input", clearInputError);
+  convertNumber();
+
+  /* ── Шпаргалка ─────────────────────────────────── */
+  const numberTable = $("#numberTable");
+  let tableHTML = "";
+  for (let n = 0; n <= 15; n++) {
+    const hex = n.toString(16).toUpperCase();
+    tableHTML += '<article class="num-tile" aria-label="Число ' + n + ': в десятичной ' + n + ', в двоичной ' + n.toString(2) + ', в восьмеричной ' + n.toString(8) + ', в шестнадцатеричной ' + hex + '">' +
+      '<div class="num-tile__dec">' + n + sub(10) + '</div>' +
+      '<div class="num-tile__rows">' +
+        '<span><em>2</em><b>' + n.toString(2) + '</b></span>' +
+        '<span><em>8</em><b>' + n.toString(8) + '</b></span>' +
+        '<span><em>16</em><b class="' + (n > 9 ? "hex-letter" : "") + '">' + hex + '</b></span>' +
+      '</div>' +
+    '</article>';
+  }
+  numberTable.innerHTML = tableHTML;
+
+  /* ── Мини-тест ─────────────────────────────────── */
+  const quizData = [
+    {
+      question: "Сколько единиц в двоичной записи числа 13₁₀?",
+      options: ["Две", "Три", "Четыре"],
+      correct: 1,
+      explanation: "13₁₀ = 1101₂. В этой записи три единицы — в разрядах 8, 4 и 1."
+    },
+    {
+      question: "Чему равно число 2A₁₆ в десятичной системе?",
+      options: ["32₁₀", "42₁₀", "52₁₀"],
+      correct: 1,
+      explanation: "A₁₆ = 10₁₀. Считаем: 2 · 16¹ + 10 · 16⁰ = 32 + 10 = 42."
+    },
+    {
+      question: "Какая запись невозможна в своей системе счисления?",
+      options: ["101₂", "24₅", "78₈"],
+      correct: 2,
+      explanation: "В восьмеричной системе допустимы только цифры 0–7. Цифры 8 в ней нет, поэтому 78₈ — ошибка."
+    }
+  ];
+
+  let quizIndex = 0;
+  let quizScore = 0;
+  let quizAnswered = false;
+  const quizCard = $("#quizCard");
+  const quizCounter = $("#quizCounter");
+
+  function updateQuizCounter(){
+    if (quizIndex < quizData.length) {
+      quizCounter.textContent = String(quizIndex + 1).padStart(2, "0") + " / " + String(quizData.length).padStart(2, "0");
+    } else {
+      quizCounter.textContent = "ИТОГ · " + quizScore + " / " + quizData.length;
+    }
+  }
+
+  function renderQuizQuestion(){
+    const item = quizData[quizIndex];
+    quizAnswered = false;
+    updateQuizCounter();
+
+    quizCard.innerHTML =
+      '<div class="quiz-topline"><span>Вопрос ' + (quizIndex + 1) + ' из ' + quizData.length + '</span><span>Верно: <b>' + quizScore + '</b></span></div>' +
+      '<div class="quiz-progress" aria-hidden="true"><span style="width:' + ((quizIndex + 1) / quizData.length * 100) + '%"></span></div>' +
+      '<p class="quiz-q">' + item.question + '</p>' +
+      '<div class="quiz-options" role="group" aria-label="Варианты ответа">' +
+        item.options.map((option, index) =>
+          '<button class="quiz-option" type="button" data-option="' + index + '">' +
+            '<span class="quiz-option__key" aria-hidden="true">' + "ABCD"[index] + '</span>' +
+            '<span>' + option + '</span>' +
+          '</button>'
+        ).join("") +
+      '</div>' +
+      '<div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite" tabindex="-1" hidden></div>' +
+      '<div class="quiz-actions"><button class="btn-next" id="nextQuestionBtn" type="button" hidden></button></div>';
+
+    $$(".quiz-option", quizCard).forEach(button => {
+      button.addEventListener("click", onQuizAnswer);
+    });
+
+    const nextButton = $("#nextQuestionBtn", quizCard);
+    nextButton.addEventListener("click", () => {
+      quizIndex++;
+      if (quizIndex >= quizData.length) {
+        renderQuizResult();
+      } else {
+        renderQuizQuestion();
+      }
+    });
+  }
+
+  function onQuizAnswer(event){
+    if (quizAnswered) return;
+    quizAnswered = true;
+
+    const chosen = Number(event.currentTarget.dataset.option);
+    const correct = quizData[quizIndex].correct;
+    const isCorrect = chosen === correct;
+    if (isCorrect) quizScore++;
+
+    $$(".quiz-option", quizCard).forEach((button, index) => {
+      button.disabled = true;
+      if (index === correct) button.classList.add("is-correct");
+      if (index === chosen && !isCorrect) button.classList.add("is-wrong");
+      if (index !== chosen && index !== correct) button.classList.add("is-muted");
+    });
+
+    const feedback = $("#quizFeedback", quizCard);
+    feedback.hidden = false;
+    feedback.className = "quiz-feedback" + (isCorrect ? "" : " bad");
+    feedback.innerHTML = "<strong>" + (isCorrect ? "Верно!" : "Почти!") + "</strong>" + quizData[quizIndex].explanation;
+
+    const nextButton = $("#nextQuestionBtn", quizCard);
+    nextButton.hidden = false;
+    nextButton.textContent = quizIndex === quizData.length - 1 ? "Показать результат →" : "Следующий вопрос →";
+    nextButton.focus();
+    updateQuizCounter();
+  }
+
+  function renderQuizResult(){
+    quizIndex = quizData.length;
+    updateQuizCounter();
+    const percent = quizScore / quizData.length;
+    let title, message;
+    if (quizScore === quizData.length) {
+      title = "Идеально!";
+      message = "Ты видишь число насквозь: разряды, веса и допустимые цифры — всё на месте.";
+    } else if (quizScore >= 2) {
+      title = "Хороший результат";
+      message = "База уже есть. Вернись к разделу с развёрнутой записью и проверь, где именно потерялась цифра.";
+    } else {
+      title = "Есть над чем поработать";
+      message = "Ничего страшного: разбери ещё раз карточки разрядов и лестницу деления. Затем попробуй снова.";
+    }
+
+    quizCard.innerHTML =
+      '<div class="quiz-result">' +
+        '<div class="score-ring" style="--score:' + percent + '">' +
+          '<div class="score-ring__text"><strong>' + quizScore + '/' + quizData.length + '</strong><span>верных ответов</span></div>' +
+        '</div>' +
+        '<h3>' + title + '</h3>' +
+        '<p>' + message + '</p>' +
+        '<button class="btn-primary" type="button" id="restartQuizBtn">Пройти ещё раз</button>' +
+      '</div>';
+
+    $("#restartQuizBtn", quizCard).addEventListener("click", () => {
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      renderQuizQuestion();
+    });
+  }
+
+  renderQuizQuestion();
+})();
+</script>
+</body>
+</html>
